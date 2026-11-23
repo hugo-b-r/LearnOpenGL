@@ -4,6 +4,7 @@
 #include <imgui.h>
 #include "../deps/imgui/imgui.h"
 
+#include "CubeTexture.h"
 #include "GLFW/glfw3.h"
 #include "utils.h"
 #include "Scene.h"
@@ -34,8 +35,10 @@ OpenGLWindow::OpenGLWindow(Configuration* configuration, Game*game): game(game) 
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+        glfwWindowHint(GLFW_SAMPLES, 4);
+        glfwWindowHintString(GLFW_WAYLAND_APP_ID,"LearnOpenGL");
         // glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-        spdlog::info("GLFW has been initialized...");
+        // spdlog::info("GLFW has been initialized...");
 
         glfwSetErrorCallback(&OpenGLWindow::errorCallback);
 
@@ -48,6 +51,8 @@ OpenGLWindow::OpenGLWindow(Configuration* configuration, Game*game): game(game) 
                 exit(EXIT_FAILURE);
         }
         glfwMakeContextCurrent(window);
+        int samples = glfwGetWindowAttrib(window, GLFW_SAMPLES);
+        spdlog::info("Actual samples: {}", samples);
         if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
                 spdlog::error("Failed to initialize GLAD");
                 exit(EXIT_FAILURE);
@@ -78,6 +83,8 @@ OpenGLWindow::OpenGLWindow(Configuration* configuration, Game*game): game(game) 
         glEnable(GL_CULL_FACE);
         // glEnable(GL_BLEND);
         // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        //
+        glEnable(GL_MULTISAMPLE);
 
         Shader mainShader("Sources/Shaders/textured_cube_vertex.glsl",
                           "Sources/Shaders/textured_cube_fragment.glsl");

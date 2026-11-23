@@ -14,9 +14,9 @@ class Configuration {
         ~Configuration();
 
         /// The width of the window when created
-        int windowWidth = 1000;
+        int windowWidth = 1500;
         /// The height of the window when created
-        int windowHeight = 600;
+        int windowHeight = 1000;
         /// Wheter or not the window is full screen
         bool isFullScreen = false;
         /// The amount of chunk visible on one side. (Maybe more are loaded on
