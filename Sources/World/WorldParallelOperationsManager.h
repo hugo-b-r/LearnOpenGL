@@ -31,6 +31,10 @@ class WorldParallelOperationsManager {
         /// Generic function to pass to the thread execution
         void threadFn(WorldController *world_controller);
 
+
+        /// Returns the amout of actions waiting in the queue to be executed
+        int getNumberActionsInQueue();
+
       protected:
         /// Tells a thread whether running
         ///

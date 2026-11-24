@@ -195,7 +195,7 @@ void DebugInfos::drawChunkStateLoaded() {
         const glm::vec3 in_chunk_pos_player = fromGlobalToInChunkCoordinates(fromFloatToBlockCoordinates(m_scene.camera.position));
         const glm::ivec2 player_chunk_pos = fromBlockToChunkCoordinates(fromFloatToBlockCoordinates(m_scene.camera.position));
 
-        draw_list->AddRect(ImVec2(p.x, p.y), ImVec2(p.x +2 * grid_half_size, p.y +  2*grid_half_size) , IM_COL32(50, 50, 50, 255));
+        draw_list->AddRectFilled(ImVec2(p.x, p.y), ImVec2(p.x +2 * grid_half_size + width + padding, p.y +  2*grid_half_size + width + padding) , IM_COL32(100, 100, 100, 255));
         
         m_scene.world.chunk_map_locker.lock();
         auto chunks = m_scene.world.chunks;
@@ -233,5 +233,18 @@ void DebugInfos::drawChunkStateLoaded() {
                 p.y + grid_half_size + player_pos_y_chunk_tile
         );
         draw_list->AddCircleFilled(player_pos, 5, red);
+        ImGui::SetCursorPos(ImVec2(p.x, p.y+ 2*grid_half_size + p.x));
+
+
+        
+        int stack_size = m_scene.thread_pool_manager->getNumberActionsInQueue();
+        ImGui::Text(std::format("Size of to do list : {}",stack_size)
+                        .c_str());
+
+        m_scene.world_controller.meshes_to_load_lock.lock();
+        const int models_to_load_on_gpu = m_scene.world_controller.meshes_to_load.size();
+        m_scene.world_controller.meshes_to_load_lock.unlock();
+        ImGui::Text(std::format("Size of render load list : {}", models_to_load_on_gpu)
+                        .c_str());
         
 }

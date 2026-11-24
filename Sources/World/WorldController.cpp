@@ -42,14 +42,10 @@ void WorldController::perFrameControl(glm::ivec2 new_player_pos) {
         meshes_to_reload_lock.unlock();
 
         meshes_to_load_lock.lock();
-        if (meshes_to_load.size() > 0) {
-                loadOneMeshOnGpu();
-        }
-        if (meshes_to_load.size() > 0) {
-                loadOneMeshOnGpu();
-        }
-        if (meshes_to_load.size() > 0) {
-                loadOneMeshOnGpu();
+        for (int i = 0; i < 100; i++) {
+                if (meshes_to_load.size() > 0) {
+                        loadOneMeshOnGpu();
+                }
         }
         meshes_to_load_lock.unlock();
 }
@@ -76,7 +72,7 @@ void WorldController::removeChunkFromGPU(glm::ivec2 abs_pos) {
 }
 
 void WorldController::moveWorld(glm::ivec2 new_player_pos) {
-        int manhattan_radius_limit = game->configuration.renderDistance;
+        int manhattan_radius_limit = game->configuration.renderDistance+1;
 
         world->chunk_map_locker.lock();
 
@@ -94,8 +90,8 @@ void WorldController::moveWorld(glm::ivec2 new_player_pos) {
                                 // std::cout << "heho la !" << std::endl;
                                 auto pos = glm::ivec2(i, j);
                                 removeChunkFromGPU(pos);
-                                if (!(diff_y <= manhattan_radius_limit &&
-                                      diff_x <= manhattan_radius_limit)) {
+                                if (!(diff_y <= manhattan_radius_limit + 1 &&
+                                      diff_x <= manhattan_radius_limit + 1)) {
                                         removeChunkFromWorld(pos);
                                 }
                         }

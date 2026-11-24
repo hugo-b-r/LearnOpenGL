@@ -84,16 +84,16 @@ class WorldController {
         void addNeighborsToLoad(glm::ivec2 chunk_pos);
 
 
-
-      protected:
-        /// The chunk position of the player just before this call
-        glm::ivec2 lastPlayerChunkPos;
-
         /// The queue of meshes waiting to be loaded. Use the
         /// #meshes_to_load_lock !!!!
         std::queue<MeshToLoadBundle> meshes_to_load;
         /// The locker for #meshes_to_load
         std::mutex meshes_to_load_lock;
+
+
+      protected:
+        /// The chunk position of the player just before this call
+        glm::ivec2 lastPlayerChunkPos;
 
 
         /// The queue of meshes waiting to be reloaded. Use the
