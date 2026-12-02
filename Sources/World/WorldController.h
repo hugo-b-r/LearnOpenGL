@@ -123,6 +123,7 @@ class WorldController {
         void reloadedChunkWorldCallback(glm::ivec2 abs_pos);
         void reloadedChunkGPUCallback(glm::ivec2 abs_pos);
 
+        void addOperationBackAsCantFinishNow(WorldQueueOperation operation);
         
 
       protected:

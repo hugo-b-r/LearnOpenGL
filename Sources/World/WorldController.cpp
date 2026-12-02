@@ -538,3 +538,9 @@ void WorldController::requestReloadChunkGPU(glm::ivec2 abs_pos) {
         game->thread_pool_manager->pushBackOperation(
             WorldQueueOperation(abs_pos, WldQOperationType::RecreateMesh));
 }
+
+
+void WorldController::addOperationBackAsCantFinishNow(WorldQueueOperation operation) {
+        spdlog::info("added operation back for pos : {}", operation.debugStr());
+        game->thread_pool_manager->pushBackOperation(operation);
+}

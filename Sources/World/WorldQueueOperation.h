@@ -36,6 +36,7 @@ class WorldQueueOperation {
         /// Redirects to #executeLoadOrGenerate or #executeCreateMesh.
         void execute(WorldController &world_controller);
 
+        std::string debugStr();
       protected:
         /// The absolute position of the thread that we will manage
         glm::ivec2 abs_pos;
