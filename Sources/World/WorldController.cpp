@@ -74,7 +74,8 @@ void WorldController::removeChunkFromWorld(glm::ivec2 abs_pos) {
 // }
 
 void WorldController::moveWorld(glm::ivec2 new_player_pos) {
-        int manhattan_radius_limit = game->configuration.renderDistance + 1;
+        int loaded_dist = game->configuration.renderDistance + 1;
+        int render_dist = game->configuration.renderDistance;
 
         world->chunk_map_locker.lock();
         chunk_properties_lock.lock();
@@ -87,16 +88,16 @@ void WorldController::moveWorld(glm::ivec2 new_player_pos) {
                 int j = it->first.y;
                 int diff_x = abs(i - new_player_pos.x);
                 int diff_y = abs(j - new_player_pos.y);
-                if (!(diff_y <= manhattan_radius_limit &&
-                      diff_x <= manhattan_radius_limit)) {
+                if (!(diff_y <= render_dist &&
+                      diff_x <= render_dist)) {
                         // std::cout << "heho la !" << std::endl;
                         auto pos = glm::ivec2(i, j);
                         chunk_properties_lock.unlock();
                         requestRemoveChunkGPU(pos);
                         chunk_properties_lock.lock();
                         // removeChunkFromGPU(pos);
-                        if (!(diff_y <= manhattan_radius_limit + 1 &&
-                              diff_x <= manhattan_radius_limit + 1)) {
+                        if (!(diff_y <= loaded_dist &&
+                              diff_x <= loaded_dist)) {
                                 chunk_properties_lock.unlock();
                                 requestRemoveChunkWorld(pos);
                                 chunk_properties_lock.lock();
@@ -133,11 +134,11 @@ void WorldController::moveWorld(glm::ivec2 new_player_pos) {
         world->chunk_map_locker.unlock();
 
         // add new ones
-        for (int i = new_player_pos.x - manhattan_radius_limit;
-             i <= new_player_pos.x + manhattan_radius_limit; ++i) {
+        for (int i = new_player_pos.x - loaded_dist;
+             i <= new_player_pos.x + loaded_dist; ++i) {
 
-                for (int j = new_player_pos.y - manhattan_radius_limit;
-                     j <= new_player_pos.y + manhattan_radius_limit; ++j) {
+                for (int j = new_player_pos.y - loaded_dist;
+                     j <= new_player_pos.y + loaded_dist; ++j) {
 
                         auto pos = glm::ivec2(i, j);
 
@@ -151,7 +152,18 @@ void WorldController::moveWorld(glm::ivec2 new_player_pos) {
                         spdlog::debug("send task to create mesh at {} : {}", i,
                                       j);
 
-                        requestLoadChunkGPU(pos);
+                        int diff_x = abs(i - new_player_pos.x);
+                        int diff_y = abs(j - new_player_pos.y);
+                        if ((diff_y <= render_dist &&
+                              diff_x <= render_dist)) {
+                                if (!isChunkLoaded(pos)) {
+                                        spdlog::info("pos : {}  {}", pos.x, pos.y);
+                                }
+                                if (i == -16) {
+                                        spdlog::info("bbbbbbbbbbbbbbbbbbbbbbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
+                                }
+                                requestLoadChunkGPU(pos);
+                        }
                         // if (world->isChunkLoaded(pos) &&
                         //     !renderer->isChunkInRenderer(pos)) {
                         //         spdlog::debug("add to create mesh");
@@ -205,8 +217,8 @@ void WorldController::finishedRebuildingChunkForReload(
     std::shared_ptr<Chunk> chunk) {
 
         world->reloadChunk(chunk);
-        game->thread_pool_manager->pushBackOperation(WorldQueueOperation(
-            chunk.get()->getChunkPos(), WldQOperationType::RecreateMesh));
+        // game->thread_pool_manager->pushBackOperation(WorldQueueOperation(
+        //     chunk.get()->getChunkPos(), WldQOperationType::RecreateMesh));
 }
 
 void WorldController::addChunkToReload(glm::ivec2 chunk_pos) {
@@ -233,15 +245,19 @@ void WorldController::initialLoad(
     WorldParallelOperationsManager *thread_pool_manager) {
         spdlog::debug("Starting to load the world...");
         // load all the chunks in a default state
-        int worldLimits = (chunkWidth - 1) / 2;
+        int worldLimits = game->configuration.renderDistance+1;
 
         for (int y = -worldLimits; y <= worldLimits; ++y) {
                 glm::ivec2 chunk_pos = glm::ivec2(0 + lastPlayerChunkPos.x,
                                                   y + lastPlayerChunkPos.y);
                 spdlog::debug("pshed {} {}", 0 + lastPlayerChunkPos.x,
                               y + lastPlayerChunkPos.y);
-                thread_pool_manager->pushBackOperation(WorldQueueOperation(
-                    chunk_pos, WldQOperationType::LoadOrGenerate));
+                requestLoadChunkWorld(chunk_pos);
+                if (abs(y) <= worldLimits-1) {
+                        requestLoadChunkGPU(chunk_pos);
+                }
+                // thread_pool_manager->pushBackOperation(WorldQueueOperation(
+                //     chunk_pos, WldQOperationType::LoadOrGenerate));
         }
 
         for (int x = 1; x <= worldLimits; ++x) {
@@ -249,18 +265,20 @@ void WorldController::initialLoad(
                         glm::ivec2 chunk_pos = glm::ivec2(
                             x + lastPlayerChunkPos.x, y + lastPlayerChunkPos.y);
 
-                        thread_pool_manager->pushBackOperation(
-                            WorldQueueOperation(
-                                chunk_pos, WldQOperationType::LoadOrGenerate));
+                        requestLoadChunkWorld(chunk_pos);
+                        if (x <= worldLimits-1 && abs(y) <= worldLimits-1) {
+                                requestLoadChunkGPU(chunk_pos);
+                        }
                         spdlog::debug("pshed {} {}", x + lastPlayerChunkPos.x,
                                       y + lastPlayerChunkPos.y);
 
                         chunk_pos = glm::ivec2(-x + lastPlayerChunkPos.x,
                                                y + lastPlayerChunkPos.y);
 
-                        thread_pool_manager->pushBackOperation(
-                            WorldQueueOperation(
-                                chunk_pos, WldQOperationType::LoadOrGenerate));
+                        requestLoadChunkWorld(chunk_pos);
+                        if (x <= worldLimits-1 && abs(y) <= worldLimits-1) {
+                                requestLoadChunkGPU(chunk_pos);
+                        }
                         spdlog::debug("pshed {} {}", -x + lastPlayerChunkPos.x,
                                       y + lastPlayerChunkPos.y);
                 }
@@ -312,6 +330,7 @@ void WorldController::removedChunkWorldCallback(glm::ivec2 abs_pos) {
         chunk_properties.erase(abs_pos);
         // chunk_properties_lock.unlock();
 
+        spdlog::info("chunk removed");
         if (chunk_properties[abs_pos].requested_next_step.has_value()) {
 
                 auto current_state = chunk_properties[abs_pos].state;
@@ -321,6 +340,7 @@ void WorldController::removedChunkWorldCallback(glm::ivec2 abs_pos) {
                 chunk_properties_lock.unlock();
                 decideWhatToDoForChunkAfterJob(current_state, requested_state,
                                                abs_pos);
+                spdlog::info("but still need to do something");
         } else {
                 chunk_properties[abs_pos].is_chunk_queued = false;
                 chunk_properties[abs_pos].requested_next_step = std::nullopt;
@@ -541,6 +561,25 @@ void WorldController::requestReloadChunkGPU(glm::ivec2 abs_pos) {
 
 
 void WorldController::addOperationBackAsCantFinishNow(WorldQueueOperation operation) {
-        spdlog::info("added operation back for pos : {}", operation.debugStr());
-        game->thread_pool_manager->pushBackOperation(operation);
+        int diff_x = abs(lastPlayerChunkPos.x - operation.abs_pos.x);
+        int diff_y = abs(lastPlayerChunkPos.y - operation.abs_pos.y);
+        int render_dist = game->configuration.renderDistance;
+        spdlog::info("added operation back for pos : {}, diffx {}, diffy {}", operation.debugStr(), diff_x, diff_y);
+        if (diff_x <= render_dist && diff_y <= render_dist) {
+                
+                game->thread_pool_manager->pushBackOperation(operation);
+        }
+}
+
+
+
+bool WorldController::isChunkLoaded(glm::ivec2 abs_pos) {
+        // return false;
+        chunk_properties_lock.lock();
+        bool res = false;
+        if (chunk_properties.contains(abs_pos)) {
+                res = chunk_properties[abs_pos].state != ChunkState::NOSTATE;
+        }
+        chunk_properties_lock.unlock();
+        return res;
 }

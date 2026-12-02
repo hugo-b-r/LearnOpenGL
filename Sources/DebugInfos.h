@@ -49,6 +49,11 @@ class DebugInfos {
         /// orange for only world, nothing for not loaded
         void drawChunkStateLoaded();
 
+
+        /// draw a grid, like #drawChunkStateLoaded but for the state in
+        /// #WorldController
+        void drawChunksWorldController();
+
         /// Time duration from last frame
         float lastFrameTime;
         /// Current framerate

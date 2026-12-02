@@ -102,7 +102,7 @@ void WorldQueueOperation::executeRecreateMesh(
                         //
                         world_controller.addOperationBackAsCantFinishNow(
                             WorldQueueOperation(abs_pos,
-                                                WldQOperationType::CreateMesh));
+                                                WldQOperationType::RecreateMesh));
                 }
         }
 }
@@ -129,5 +129,23 @@ void WorldQueueOperation::executeReloadThenMesh(
 }
 
 std::string WorldQueueOperation::debugStr() {
-        return std::format("{} {}", abs_pos.x, abs_pos.y);
+        std::string type_str;
+        switch (type) {
+                case WldQOperationType::CreateMesh:
+                        type_str = "CreateMesh";
+                        break;
+                case WldQOperationType::LoadOrGenerateThenMesh:
+                        type_str = "LoadOrGenerateThenMesh";
+                        break;
+                case WldQOperationType::ReloadThenMesh:
+                        type_str = "ReloadThenMesh";
+                        break;
+                case WldQOperationType::RecreateMesh:
+                        type_str = "RecreateMesh";
+                        break;
+                case WldQOperationType::LoadOrGenerate:
+                        type_str = "LoadOrGenerate";
+                        break;
+        }
+        return std::format("{} {} {}", abs_pos.x, abs_pos.y, type_str);
 }

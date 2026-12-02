@@ -63,27 +63,35 @@ std::optional<NeighboringChunks> World::getChunkNeighbors(glm::ivec2 abs_pos) {
         std::shared_ptr<Chunk> y_p;
         std::shared_ptr<Chunk> y_m;
 
-        if (chunks.contains(abs_pos + x_p_pos)) {
+        auto tmp = abs_pos + x_p_pos;
+        if (chunks.contains(tmp)) {
                 x_p = chunks.at(abs_pos + x_p_pos);
         } else {
+                // spdlog::info("not found at pos {} {}", tmp.x, tmp.y);
                 chunk_map_locker.unlock();
                 return std::nullopt;
         }
-        if (chunks.contains(abs_pos + x_m_pos)) {
-                x_m = chunks.at(abs_pos + x_m_pos);
+        tmp = abs_pos + x_m_pos;
+        if (chunks.contains(tmp)) {
+                x_m = chunks.at(tmp);
         } else {
+                // spdlog::info("not found at pos {} {}", tmp.x, tmp.y);
                 chunk_map_locker.unlock();
                 return std::nullopt;
         }
-        if (chunks.contains(abs_pos + y_p_pos)) {
-                y_p = chunks.at(abs_pos + y_p_pos);
+        tmp = abs_pos + y_p_pos;
+        if (chunks.contains(tmp)) {
+                y_p = chunks.at(tmp);
         } else {
+                // spdlog::info("not found at pos {} {}", tmp.x, tmp.y);
                 chunk_map_locker.unlock();
                 return std::nullopt;
         }
-        if (chunks.contains(abs_pos + y_m_pos)) {
-                y_m = chunks.at(abs_pos + y_m_pos);
+        tmp = abs_pos + y_m_pos;
+        if (chunks.contains(tmp)) {
+                y_m = chunks.at(tmp);
         } else {
+                // spdlog::info("not found at pos {} {}", tmp.x, tmp.y);
                 chunk_map_locker.unlock();
                 return std::nullopt;
         }
@@ -175,7 +183,9 @@ void World::appendNewUnloadedBlocks(std::vector<std::pair<glm::ivec3, CubeAtlas>
         blocks_to_load_locker.unlock();
 
         for (auto it = chunks_to_reload.begin(); it != chunks_to_reload.end(); ++it) {
-                world_controller.addChunkToReload(*it);
+                if (world_controller.isChunkLoaded(*it)) {
+                        world_controller.addChunkToReload(*it);
+                }
         }
 
         

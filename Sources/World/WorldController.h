@@ -124,8 +124,19 @@ class WorldController {
         void reloadedChunkGPUCallback(glm::ivec2 abs_pos);
 
         void addOperationBackAsCantFinishNow(WorldQueueOperation operation);
+
+        bool isChunkLoaded(glm::ivec2 abs_pos);
         
 
+        /// Whether chunks are stored in the world, and or loaded on the
+        /// renderer
+        ///
+        /// Remember to use it in combination with #chunk_properties_lock !!!!
+        std::unordered_map<glm::ivec2, ChunkControlProperties, KeyFuncs,
+                           KeyFuncs>
+            chunk_properties;
+        /// Mutex for #chunk_properties
+        std::mutex chunk_properties_lock;
       protected:
         /// The chunk position of the player just before this call
         glm::ivec2 lastPlayerChunkPos;
@@ -137,15 +148,6 @@ class WorldController {
         /// The locker for #meshes_to_reload
         std::mutex meshes_to_reload_lock;
 
-        /// Whether chunks are stored in the world, and or loaded on the
-        /// renderer
-        ///
-        /// Remember to use it in combination with #chunk_properties_lock !!!!
-        std::unordered_map<glm::ivec2, ChunkControlProperties, KeyFuncs,
-                           KeyFuncs>
-            chunk_properties;
-        /// Mutex for #chunk_properties
-        std::mutex chunk_properties_lock;
 
         /// Width of the chunk map
         /// Typically 2* (render_distance + 1) + 1 as it include one chunk per
