@@ -49,7 +49,7 @@ void WorldQueueOperation::executeLoadOrGenerate(WorldController &world_controlle
         std::shared_ptr<Chunk> c = std::make_shared<Chunk>(Chunk(abs_pos));
 
         WorldGenerator::buildChunk(*c.get(), *world_controller.world);
-        world_controller.addMeshAndGPULoadChunkJob(c);
+        world_controller.finishedCreatingChunkDataCallback(c);
 }
 
 
@@ -98,6 +98,6 @@ void WorldQueueOperation::executeReloadThenMesh(WorldController &world_controlle
         }
         spdlog::info("rebuilt chunk !");
 
-        world_controller.addMeshAndGPUReloadChunkJob(res);
+        world_controller.finishedRebuildingChunkForReload(res);
         spdlog::info("job reload added");
 }

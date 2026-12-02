@@ -1,5 +1,6 @@
 #include "CubeTexture.h"
 #include "Shader.h"
+#include "World/WorldController.h"
 #include "glm/ext/matrix_transform.hpp"
 #include "glm/ext/vector_int2.hpp"
 #include "utils.h"
@@ -13,8 +14,8 @@
 #include "../deps/glm/glm/gtx/string_cast.hpp"
 #include "Camera.h"
 
-ChunkRenderer::ChunkRenderer()
-    : texture("./Assets/texture_atlas.png"),
+ChunkRenderer::ChunkRenderer(WorldController& world_controller)
+    : texture("./Assets/texture_atlas.png"), world_controller(world_controller),
       m_shader("Sources/Shaders/textured_cube_vertex.glsl",
                "Sources/Shaders/textured_cube_fragment.glsl") {}
 
@@ -24,6 +25,8 @@ void ChunkRenderer::doOneQueuedChunkRemovalIfNeeded() {
                 glm::ivec2 toRemove = chunks_models_to_remove.front();
                 removeChunkFromRender(toRemove);
                 chunks_models_to_remove.pop();
+                world_controller.removedChunkGPUCallback(toRemove);
+                
         }
         chunks_models_to_remove_lock.unlock();
 }
@@ -90,6 +93,8 @@ void ChunkRenderer::addChunkToRender(glm::ivec2 abs_pos, AABB bounding_box,
         loaded_pos.insert(abs_pos);
         loaded_pos_lock.unlock();
 
+        world_controller.addedChunkGPUCallback(abs_pos);
+
         // delete mesh;
         // w->IdontNeedAnymore(abs_pos, ReasonToKeep::UsedForMeshing);
 }
@@ -124,6 +129,8 @@ void ChunkRenderer::replaceChunkToRender(glm::ivec2 abs_pos, AABB bounding_box,
 
         // delete mesh;
         // w->IdontNeedAnymore(abs_pos, ReasonToKeep::UsedForMeshing);
+        //
+        world_controller.reloadedChunkGPUCallback(abs_pos);
 }
 
 void ChunkRenderer::sendCommandToRemoveChunk(glm::ivec2 chunk_pos) {

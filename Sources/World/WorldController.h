@@ -10,9 +10,43 @@
 #include <memory>
 #include <mutex>
 #include <queue>
-#include <unordered_map>
+#include <optional>
 
-const int number_chunks_to_delete_at_a_time = 4;
+const int number_chunks_to_delete_at_a_time = 40;
+
+
+/// Current chunk status in a state diagram
+///
+/// 
+enum class ChunkState {
+        /// Initial appearance of the chunk
+        LOADING_IN_WORLD,
+        LOADED_IN_WORLD,
+        LOADED_IN_WORLD_LOADING_ON_GPU,
+        LOADED_IN_WORLD_IN_GPU,
+        UNLOADING_FROM_GPU,
+        UNLOADING_FROM_WORLD,
+        UNLOADING_FROM_GPU_AND_WORLD,
+        LOADING_DIRECTLY_IN_WORLD_On_GPU,
+        RELOADING_ON_GPU,
+        NOSTATE
+        
+};
+
+
+/// Chunk presence in world or renderer
+///
+/// For controlling the properties of a chunk (whether it is loaded in the
+/// world, in the renderer....)
+struct ChunkControlProperties {
+
+        /// In which state is the chunk ?
+        ChunkState state;
+        /// What is the next requested action ?
+        std::optional<ChunkState> requested_next_step;
+        /// Is the chunk under work
+        bool is_chunk_queued;
+};
 
 /// Bundle to put inside the queue of waiting to be loaded chunks
 struct MeshToLoadBundle {
@@ -24,16 +58,6 @@ struct MeshToLoadBundle {
         AABB bounding_box;
 };
 
-/// Chunk presence in world or renderer
-///
-/// For controlling the properties of a chunk (whether it is loaded in the
-/// world, in the renderer....)
-struct ChunkControlProperties {
-        /// Is the chunk present in the world ?
-        bool in_world = false;
-        /// Is the chunk present in the renderer ?
-        bool in_renderer = false;
-};
 
 class Game;
 class World;
@@ -69,12 +93,13 @@ class WorldController {
         void initialLoad(WorldParallelOperationsManager *thread_pool_manager);
         /// callback from a queue operation to tell what to do once chunk is
         /// generated Also does the chunk loading in the world
-        void addMeshAndGPULoadChunkJob(std::shared_ptr<Chunk>);
+        void finishedCreatingChunkDataCallback(std::shared_ptr<Chunk>);
 
 
         /// callback from a queue operation to tell what to do once chunk is
         /// generated Also does the chunk loading in the world
-        void addMeshAndGPUReloadChunkJob(std::shared_ptr<Chunk>);
+        void finishedRebuildingChunkForReload(std::shared_ptr<Chunk>);
+
 
         /// callback from the world to reload chunks when edited
         void addChunkToReload(glm::ivec2);
@@ -90,6 +115,15 @@ class WorldController {
         /// The locker for #meshes_to_load
         std::mutex meshes_to_load_lock;
 
+
+        void removedChunkGPUCallback(glm::ivec2 abs_pos);
+        void removedChunkWorldCallback(glm::ivec2 abs_pos);
+        void addedChunkGPUCallback(glm::ivec2 abs_pos);
+        void addedChunkWorldCallback(glm::ivec2 abs_pos);
+        void reloadedChunkWorldCallback(glm::ivec2 abs_pos);
+        void reloadedChunkGPUCallback(glm::ivec2 abs_pos);
+
+        
 
       protected:
         /// The chunk position of the player just before this call
@@ -133,6 +167,21 @@ class WorldController {
         void removeChunkFromGPU(glm::ivec2 abs_pos);
         /// Remove one chunk from the world
         void removeChunkFromWorld(glm::ivec2 abs_pos);
+
+        void addChunkToTheWorld(glm::ivec2 abs_pos);
+
+
+        void requestRemoveChunkWorld(glm::ivec2 abs_pos);
+        void requestRemoveChunkGPU(glm::ivec2 abs_pos);
+        void requestLoadChunkWorld(glm::ivec2 abs_pos);
+        void requestLoadChunkGPU(glm::ivec2 abs_pos);
+        void requestReloadChunkGPU(glm::ivec2 abs_pos);
+
+        void setChunkUnderWork(glm::ivec2 abs_pos);
+
+
+        void decideWhatToDoForChunkAfterJob(ChunkState current, ChunkState requested, glm::ivec2 abs_pos);
+
 };
 
 #endif

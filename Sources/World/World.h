@@ -48,6 +48,8 @@ class World {
         ///
         /// Actually add it to a queueu and load it at some point
         void loadChunk(ReadSafeChunk chunk);
+        /// Remove the old chunk and re add this one
+        void reloadChunk(ReadSafeChunk chunk);
         /// Tells whether a #Chunk is present in the world
         bool isChunkLoaded(glm::ivec2 chunk_pos);
         /// Remove a #Chunk to the world

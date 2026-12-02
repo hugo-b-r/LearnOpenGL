@@ -105,15 +105,25 @@ std::optional<NeighboringChunks> World::getChunkNeighbors(glm::ivec2 abs_pos) {
 void World::loadChunk(ReadSafeChunk chunk) {
         // for now, the only source for a chunk is the chunk builder
         chunk_map_locker.lock();
-        chunks[chunk.get()->getChunkPos()] = chunk;
+        chunks[chunk->getChunkPos()] = chunk;
         chunk_map_locker.unlock();
-        ;
+        world_controller.addedChunkWorldCallback(chunk->getChunkPos());
+}
+
+
+void World::reloadChunk(ReadSafeChunk chunk) {
+        // for now, the only source for a chunk is the chunk builder
+        chunk_map_locker.lock();
+        chunks[chunk->getChunkPos()] = chunk;
+        chunk_map_locker.unlock();
+        world_controller.reloadedChunkWorldCallback(chunk->getChunkPos());
 }
 
 void World::unloadChunk(glm::ivec2 chunk_pos) {
         // chunk_map_locker.lock();
         chunks.erase(chunk_pos);
         // chunk_map_locker.unlock();
+        world_controller.removedChunkWorldCallback(chunk_pos);
 }
 
 bool World::isChunkLoaded(glm::ivec2 chunk_pos) {
