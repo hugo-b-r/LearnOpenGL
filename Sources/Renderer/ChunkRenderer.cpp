@@ -72,7 +72,8 @@ void ChunkRenderer::addChunkToRender(glm::ivec2 abs_pos, AABB bounding_box,
         // load on the gpu
         Model m(mesh);
 
-        m.loadData({3, 2, 3});
+        m.loadData();
+        // m.loadData({3, 2, 3});
 
         // models_lock.lock();
 
@@ -105,7 +106,7 @@ void ChunkRenderer::replaceChunkToRender(glm::ivec2 abs_pos, AABB bounding_box,
         // load on the gpu
         Model m(mesh);
 
-        m.loadData({3, 2, 3});
+        m.loadData();
 
         // models_lock.lock();
 
@@ -147,11 +148,17 @@ bool ChunkRenderer::isChunkInRenderer(glm::ivec2 abs_pos) {
 }
 
 void ChunkRenderer::removeChunkFromRender(glm::ivec2 chunk_pos) {
-        loaded_pos_lock.lock();
-        loaded_pos.insert(chunk_pos);
-        loaded_pos_lock.unlock();
+        // loaded_pos_lock.lock();
+        // loaded_pos.insert(chunk_pos);
+        // loaded_pos_lock.unlock();
         // std::cout << "trying to erase" << std::endl;
-        models_for_render.remove_if([&](const LocalizedBoundedModel &it) {
-                return it.pos == chunk_pos;
+        
+        models_for_render.remove_if([&](LocalizedBoundedModel &it) {
+                if (it.pos == chunk_pos) {
+                        delete it.model.mesh;
+                        it.model.deallocateGpuMemory();
+                        return true;
+                }
+                return false;
         });
 }

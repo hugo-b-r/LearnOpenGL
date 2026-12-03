@@ -72,6 +72,7 @@ void WorldQueueOperation::executeCreateMesh(WorldController &world_controller) {
                 } else {
                         // now we need to add back to the queue
                         //
+                        delete m;
                         world_controller.addOperationBackAsCantFinishNow(
                             WorldQueueOperation(abs_pos,
                                                 WldQOperationType::CreateMesh));
@@ -99,7 +100,7 @@ void WorldQueueOperation::executeRecreateMesh(
                                                             bounding_box);
                 } else {
                         // now we need to add back to the queue
-                        //
+                        delete m;
                         world_controller.addOperationBackAsCantFinishNow(
                             WorldQueueOperation(abs_pos,
                                                 WldQOperationType::RecreateMesh));

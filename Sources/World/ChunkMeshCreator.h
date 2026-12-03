@@ -67,22 +67,22 @@ class ChunkMeshCreator {
         Mesh *m_mesh;
 
         /// Coordinates of the up face
-        std::array<GLfloat, 48> upFace(int select, float x, float y,
+        constexpr std::array<GLfloat, 48> upFace(int select, float x, float y,
                                        float z) const;
         /// Coordinates of the down face
-        std::array<GLfloat, 48> downFace(int select, float x, float y,
+        constexpr std::array<GLfloat, 48> downFace(int select, float x, float y,
                                          float z) const;
         /// Coordinates of the left face
-        std::array<GLfloat, 48> leftFace(int select, float x, float y,
+        constexpr std::array<GLfloat, 48> leftFace(int select, float x, float y,
                                          float z) const;
         /// Coordinates of the right face
-        std::array<GLfloat, 48> rightFace(int select, float x, float y,
+        constexpr std::array<GLfloat, 48> rightFace(int select, float x, float y,
                                           float z) const;
         /// Coordinates of the front face
-        std::array<GLfloat, 48> frontFace(int select, float x, float y,
+        constexpr std::array<GLfloat, 48> frontFace(int select, float x, float y,
                                           float z) const;
         /// Coordinates of the rear face
-        std::array<GLfloat, 48> rearFace(int select, float x, float y,
+        constexpr std::array<GLfloat, 48> rearFace(int select, float x, float y,
                                          float z) const;
 
         /// Cube dimensions, used for texturing

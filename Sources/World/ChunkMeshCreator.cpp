@@ -9,7 +9,7 @@
 #include <spdlog/spdlog.h>
 
 
-std::array<GLfloat, 48> ChunkMeshCreator::upFace(int select, float x, float y,
+constexpr std::array<GLfloat, 48> ChunkMeshCreator::upFace(int select, float x, float y,
                                                  float z) const {
         return std::array<GLfloat, 48>({
             (x - (float)CHUNK_WIDTH / 2.f) * cube_width,
@@ -63,7 +63,7 @@ std::array<GLfloat, 48> ChunkMeshCreator::upFace(int select, float x, float y,
 
         });
 }
-std::array<GLfloat, 48> ChunkMeshCreator::downFace(int select, float x, float y,
+constexpr std::array<GLfloat, 48> ChunkMeshCreator::downFace(int select, float x, float y,
                                                    float z) const {
         return std::array<GLfloat, 48>({
 
@@ -117,7 +117,7 @@ std::array<GLfloat, 48> ChunkMeshCreator::downFace(int select, float x, float y,
             0,
         });
 }
-std::array<GLfloat, 48> ChunkMeshCreator::leftFace(int select, float x, float y,
+constexpr std::array<GLfloat, 48> ChunkMeshCreator::leftFace(int select, float x, float y,
                                                    float z) const {
         return std::array<GLfloat, 48>({
             (x - (float)CHUNK_WIDTH / 2.f) * cube_width,
@@ -171,7 +171,7 @@ std::array<GLfloat, 48> ChunkMeshCreator::leftFace(int select, float x, float y,
 
         });
 };
-std::array<GLfloat, 48> ChunkMeshCreator::rightFace(int select, float x,
+constexpr std::array<GLfloat, 48> ChunkMeshCreator::rightFace(int select, float x,
                                                     float y, float z) const {
         return std::array<GLfloat, 48>({
             (x - (float)CHUNK_WIDTH / 2.f + 1.f) * cube_width,
@@ -224,7 +224,7 @@ std::array<GLfloat, 48> ChunkMeshCreator::rightFace(int select, float x,
             0,
         });
 };
-std::array<GLfloat, 48> ChunkMeshCreator::frontFace(int select, float x,
+constexpr std::array<GLfloat, 48> ChunkMeshCreator::frontFace(int select, float x,
                                                     float y, float z) const {
         return std::array<GLfloat, 48>({
             (x - (float)CHUNK_WIDTH / 2.f) * cube_width,
@@ -277,7 +277,7 @@ std::array<GLfloat, 48> ChunkMeshCreator::frontFace(int select, float x,
             -1,
         });
 };
-std::array<GLfloat, 48> ChunkMeshCreator::rearFace(int select, float x, float y,
+constexpr std::array<GLfloat, 48> ChunkMeshCreator::rearFace(int select, float x, float y,
                                                    float z) const {
         return std::array<GLfloat, 48>({
             (x - (float)CHUNK_WIDTH / 2.f) * cube_width,

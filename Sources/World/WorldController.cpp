@@ -185,6 +185,7 @@ void WorldController::loadOneMeshOnGpu() {
                 renderer->addChunkToRender(meshB.abs_pos, meshB.bounding_box,
                                            meshB.ptr);
         } else {
+                delete meshB.ptr;
                 chunk_properties_lock.unlock();
                 chunk_properties[meshB.abs_pos].is_chunk_queued = false;
         }
