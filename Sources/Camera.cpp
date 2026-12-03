@@ -6,6 +6,7 @@
 #include "glm/common.hpp"
 
 #include "Mathematics/Noise.h"
+#include "utils.h"
 
 #include <format>
 #include <spdlog/spdlog.h>
@@ -132,9 +133,10 @@ void Camera::translate_left(float how_much) {
 }
 
 std::string Camera::debug_pos() {
+        auto chunk_pos = fromBlockToChunkCoordinates(fromFloatToBlockCoordinates(position));
         std::string res =
-            std::format("Pos : x : {:0.2f}; y : {:0.2f}; z : {:0.2f}; ",
-                        position.x, position.y, position.z);
+            std::format("Pos : x : {:0.2f}; y : {:0.2f}; z : {:0.2f}; Chunk pos : {}, {}",
+                        position.x, position.y, position.z, chunk_pos.x, chunk_pos.y);
         return res;
 }
 

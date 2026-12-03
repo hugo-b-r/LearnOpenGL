@@ -14,9 +14,9 @@ class Configuration {
         ~Configuration();
 
         /// The width of the window when created
-        int windowWidth = 1000;
+        int windowWidth = 1500;
         /// The height of the window when created
-        int windowHeight = 600;
+        int windowHeight = 1000;
         /// Wheter or not the window is full screen
         bool isFullScreen = false;
         /// The amount of chunk visible on one side. (Maybe more are loaded on
@@ -35,7 +35,7 @@ class Configuration {
         /// With r being rendered (at least loaded on the gpu, maybe not
         /// actually rendered because of frustum culling), and x the chunk where
         /// the player stands.
-        int renderDistance = 16;
+        int renderDistance = 42;
         /// Th field of view which is used to compute the camera projection
         /// matrix.
         int fov = 90;

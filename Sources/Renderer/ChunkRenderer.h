@@ -3,6 +3,7 @@
 
 #include "Camera.h"
 #include "World/World.h"
+#include "World/WorldController.h"
 #include "utils.h"
 #include <CubeTexture.h>
 #include <Model.h>
@@ -41,7 +42,7 @@ struct ChunkToLoadOnGPUBundle {
 class ChunkRenderer {
       public:
         /// Default constructor
-        ChunkRenderer();
+        ChunkRenderer(WorldController& world_controller);
         /// Render the chunks on the screen
         void render(Camera &cam);
 
@@ -69,15 +70,18 @@ class ChunkRenderer {
         /// Tells whether a chunk is in render or not
         bool isChunkInRenderer(glm::ivec2 chunk_pos);
 
+        /// A linked list of models to render
+        std::forward_list<LocalizedBoundedModel> models_for_render;
       private:
         /// Bind texture and shader for rendering
         void bindTextureAndShader();
 
+
+        WorldController& world_controller;
+
         /// The shader of the chunks
         Shader m_shader;
 
-        /// A linked list of models to render
-        std::forward_list<LocalizedBoundedModel> models_for_render;
 
         /// Chunks queue to remove
         std::queue<glm::ivec2> chunks_models_to_remove;

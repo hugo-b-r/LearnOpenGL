@@ -55,3 +55,12 @@ void WorldParallelOperationsManager::threadFn(WorldController *world_controller)
                 }
         }
 }
+
+
+int WorldParallelOperationsManager::getNumberActionsInQueue() {
+        int res;
+        actions_running_locker.lock();
+        res = actions.size();
+        actions_running_locker.unlock();
+        return res;
+}

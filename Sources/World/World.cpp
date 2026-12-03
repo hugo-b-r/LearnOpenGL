@@ -63,27 +63,35 @@ std::optional<NeighboringChunks> World::getChunkNeighbors(glm::ivec2 abs_pos) {
         std::shared_ptr<Chunk> y_p;
         std::shared_ptr<Chunk> y_m;
 
-        if (chunks.contains(abs_pos + x_p_pos)) {
+        auto tmp = abs_pos + x_p_pos;
+        if (chunks.contains(tmp)) {
                 x_p = chunks.at(abs_pos + x_p_pos);
         } else {
+                // spdlog::info("not found at pos {} {}", tmp.x, tmp.y);
                 chunk_map_locker.unlock();
                 return std::nullopt;
         }
-        if (chunks.contains(abs_pos + x_m_pos)) {
-                x_m = chunks.at(abs_pos + x_m_pos);
+        tmp = abs_pos + x_m_pos;
+        if (chunks.contains(tmp)) {
+                x_m = chunks.at(tmp);
         } else {
+                // spdlog::info("not found at pos {} {}", tmp.x, tmp.y);
                 chunk_map_locker.unlock();
                 return std::nullopt;
         }
-        if (chunks.contains(abs_pos + y_p_pos)) {
-                y_p = chunks.at(abs_pos + y_p_pos);
+        tmp = abs_pos + y_p_pos;
+        if (chunks.contains(tmp)) {
+                y_p = chunks.at(tmp);
         } else {
+                // spdlog::info("not found at pos {} {}", tmp.x, tmp.y);
                 chunk_map_locker.unlock();
                 return std::nullopt;
         }
-        if (chunks.contains(abs_pos + y_m_pos)) {
-                y_m = chunks.at(abs_pos + y_m_pos);
+        tmp = abs_pos + y_m_pos;
+        if (chunks.contains(tmp)) {
+                y_m = chunks.at(tmp);
         } else {
+                // spdlog::info("not found at pos {} {}", tmp.x, tmp.y);
                 chunk_map_locker.unlock();
                 return std::nullopt;
         }
@@ -105,15 +113,25 @@ std::optional<NeighboringChunks> World::getChunkNeighbors(glm::ivec2 abs_pos) {
 void World::loadChunk(ReadSafeChunk chunk) {
         // for now, the only source for a chunk is the chunk builder
         chunk_map_locker.lock();
-        chunks[chunk.get()->getChunkPos()] = chunk;
+        chunks[chunk->getChunkPos()] = chunk;
         chunk_map_locker.unlock();
-        ;
+        world_controller.addedChunkWorldCallback(chunk->getChunkPos());
+}
+
+
+void World::reloadChunk(ReadSafeChunk chunk) {
+        // for now, the only source for a chunk is the chunk builder
+        chunk_map_locker.lock();
+        chunks[chunk->getChunkPos()] = chunk;
+        chunk_map_locker.unlock();
+        world_controller.reloadedChunkWorldCallback(chunk->getChunkPos());
 }
 
 void World::unloadChunk(glm::ivec2 chunk_pos) {
         // chunk_map_locker.lock();
         chunks.erase(chunk_pos);
         // chunk_map_locker.unlock();
+        world_controller.removedChunkWorldCallback(chunk_pos);
 }
 
 bool World::isChunkLoaded(glm::ivec2 chunk_pos) {
@@ -129,7 +147,7 @@ void World::applyUnloadedBlockstoNewChunk(Chunk& chunk) {
                 for (auto it_block = blocks_to_add.begin(); it_block != blocks_to_add.end(); ++it_block) {
                         auto block_pos = fromGlobalToInChunkCoordinates(it_block.base()->first);
                         auto block_value = it_block.base()->second;
-                        spdlog::info("adding block to pos {} {} {} ", block_pos.x, block_pos.y, block_pos.z);
+                        // spdlog::info("adding block to pos {} {} {} ", block_pos.x, block_pos.y, block_pos.z);
                         chunk.setBlockAt(block_pos, block_value);
                 }
         }
@@ -165,7 +183,9 @@ void World::appendNewUnloadedBlocks(std::vector<std::pair<glm::ivec3, CubeAtlas>
         blocks_to_load_locker.unlock();
 
         for (auto it = chunks_to_reload.begin(); it != chunks_to_reload.end(); ++it) {
-                world_controller.addChunkToReload(*it);
+                if (world_controller.isChunkLoadedGPU(*it)) {
+                        world_controller.addChunkToReload(*it);
+                }
         }
 
         

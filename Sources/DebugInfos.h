@@ -37,6 +37,23 @@ class DebugInfos {
         void updateDrawnChunks(int nb);
 
       private:
+        /// draw camera debug infos on the window
+        void drawCamera();
+        /// draw frame timings debug infos on the window
+        void drawFrameTime();
+        /// draw Rendering debug infos on the window
+        void drawRendering();
+        /// draw Parameters edits debug infos on the window
+        void drawParametersEdit();
+        /// draw a grid of colors, green for loaded in world and renderer,
+        /// orange for only world, nothing for not loaded
+        void drawChunkStateLoaded();
+
+
+        /// draw a grid, like #drawChunkStateLoaded but for the state in
+        /// #WorldController
+        void drawChunksWorldController();
+
         /// Time duration from last frame
         float lastFrameTime;
         /// Current framerate

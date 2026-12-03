@@ -12,7 +12,7 @@
 #include <spdlog/spdlog.h>
 // creating a game should be straithforward
 Game::Game(Configuration &c)
-    : configuration(c), window(&c, this), camera(*this), renderer(), world(world_controller),
+    : configuration(c), window(&c, this), camera(*this), renderer(world_controller), world(world_controller),
       world_controller(&world, &renderer, this, camera.getRenderDistance()) {
         thread_pool_manager =
             new WorldParallelOperationsManager(&world_controller);
@@ -20,7 +20,7 @@ Game::Game(Configuration &c)
 }
 
 Game::Game()
-    : configuration(), window(&configuration, this), camera(*this), renderer(),
+    : configuration(), window(&configuration, this), camera(*this), renderer(world_controller),
       world(world_controller),
       world_controller(&world, &renderer, this, camera.getRenderDistance()) {
         thread_pool_manager =
