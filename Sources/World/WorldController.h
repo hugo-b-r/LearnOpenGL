@@ -12,7 +12,7 @@
 #include <queue>
 #include <optional>
 
-const int number_chunks_to_delete_at_a_time = 40;
+const int number_chunks_to_delete_at_a_time = 10;
 
 
 /// Current chunk status in a state diagram
@@ -126,6 +126,8 @@ class WorldController {
         void addOperationBackAsCantFinishNow(WorldQueueOperation operation);
 
         bool isChunkLoaded(glm::ivec2 abs_pos, bool should_lock = true);
+
+        bool isChunkLoadedGPU(glm::ivec2 abs_pos);
         
 
         /// Whether chunks are stored in the world, and or loaded on the

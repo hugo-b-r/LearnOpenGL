@@ -41,9 +41,9 @@ class WorldQueueOperation {
         
         /// The absolute position of the thread that we will manage
         glm::ivec2 abs_pos;
-      protected:
         /// The type of operation to apply to it.
         WldQOperationType type;
+      protected:
 
         /// execution for Load Or generate, using \a world_controller
         void executeLoadOrGenerate(WorldController &world_controller);

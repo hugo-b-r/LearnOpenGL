@@ -45,7 +45,7 @@ void WorldController::perFrameControl(glm::ivec2 new_player_pos) {
         meshes_to_reload_lock.unlock();
 
         meshes_to_load_lock.lock();
-        for (int i = 0; i < 100; i++) {
+        for (int i = 0; i < 10; i++) {
                 if (meshes_to_load.size() > 0) {
                         loadOneMeshOnGpu();
                 }
@@ -303,77 +303,6 @@ void WorldController::initialLoad(
 //         }
 // }
 
-void WorldController::removedChunkGPUCallback(glm::ivec2 abs_pos) {
-        chunk_properties_lock.lock();
-        chunk_properties[abs_pos].is_chunk_queued = false;
-        chunk_properties[abs_pos].state = ChunkState::LOADED_IN_WORLD;
-        // chunk_properties_lock.unlock();
-        if (chunk_properties[abs_pos].requested_next_step.has_value()) {
-
-                auto current_state = chunk_properties[abs_pos].state;
-                auto requested_state =
-                    chunk_properties[abs_pos].requested_next_step.value();
-
-                chunk_properties_lock.unlock();
-                decideWhatToDoForChunkAfterJob(current_state, requested_state,
-                                               abs_pos);
-        } else {
-                chunk_properties[abs_pos].is_chunk_queued = false;
-                chunk_properties[abs_pos].requested_next_step = std::nullopt;
-
-                chunk_properties_lock.unlock();
-        }
-}
-
-void WorldController::removedChunkWorldCallback(glm::ivec2 abs_pos) {
-
-        // already locked by caller
-        // chunk_properties_lock.lock();
-        // chunk_properties_lock.unlock();
-
-        chunk_properties[abs_pos].state = ChunkState::NOSTATE;
-        if (chunk_properties[abs_pos].requested_next_step.has_value()) {
-
-                auto current_state = chunk_properties[abs_pos].state;
-                auto requested_state =
-                    chunk_properties[abs_pos].requested_next_step.value();
-
-                chunk_properties_lock.unlock();
-                decideWhatToDoForChunkAfterJob(current_state, requested_state,
-                                               abs_pos);
-                chunk_properties_lock.lock();
-                spdlog::info("but still need to do something");
-        } else {
-                // chunk_properties[abs_pos].is_chunk_queued = false;
-                // chunk_properties[abs_pos].requested_next_step = std::nullopt;
-
-                // chunk_properties_lock.unlock();
-                spdlog::info("chunk removed");
-                chunk_properties.erase(abs_pos);
-        }
-}
-
-void WorldController::addedChunkGPUCallback(glm::ivec2 abs_pos) {
-        chunk_properties_lock.lock();
-        chunk_properties[abs_pos].is_chunk_queued = false;
-        chunk_properties[abs_pos].state = ChunkState::LOADED_IN_WORLD_IN_GPU;
-        // chunk_properties_lock.unlock();
-        if (chunk_properties[abs_pos].requested_next_step.has_value()) {
-
-                auto current_state = chunk_properties[abs_pos].state;
-                auto requested_state =
-                    chunk_properties[abs_pos].requested_next_step.value();
-
-                chunk_properties_lock.unlock();
-                decideWhatToDoForChunkAfterJob(current_state, requested_state,
-                                               abs_pos);
-        } else {
-
-                chunk_properties[abs_pos].is_chunk_queued = false;
-                chunk_properties[abs_pos].requested_next_step = std::nullopt;
-                chunk_properties_lock.unlock();
-        }
-}
 
 void WorldController::decideWhatToDoForChunkAfterJob(ChunkState current_state,
                                                      ChunkState requested_state,
@@ -432,6 +361,75 @@ void WorldController::decideWhatToDoForChunkAfterJob(ChunkState current_state,
         }
 }
 
+
+
+
+void WorldController::removedChunkGPUCallback(glm::ivec2 abs_pos) {
+        chunk_properties_lock.lock();
+        chunk_properties[abs_pos].is_chunk_queued = false;
+        chunk_properties[abs_pos].state = ChunkState::LOADED_IN_WORLD;
+        // chunk_properties_lock.unlock();
+        if (chunk_properties[abs_pos].requested_next_step.has_value()) {
+
+                auto current_state = chunk_properties[abs_pos].state;
+                auto requested_state =
+                    chunk_properties[abs_pos].requested_next_step.value();
+
+                chunk_properties_lock.unlock();
+                decideWhatToDoForChunkAfterJob(current_state, requested_state,
+                                               abs_pos);
+        } else {
+                chunk_properties[abs_pos].is_chunk_queued = false;
+                chunk_properties[abs_pos].requested_next_step = std::nullopt;
+
+                chunk_properties_lock.unlock();
+        }
+}
+
+void WorldController::removedChunkWorldCallback(glm::ivec2 abs_pos) {
+
+        // already locked by caller
+        // chunk_properties_lock.lock();
+        // chunk_properties_lock.unlock();
+
+        chunk_properties[abs_pos].state = ChunkState::NOSTATE;
+        if (chunk_properties[abs_pos].requested_next_step.has_value()) {
+
+                auto current_state = chunk_properties[abs_pos].state;
+                auto requested_state =
+                    chunk_properties[abs_pos].requested_next_step.value();
+
+                chunk_properties_lock.unlock();
+                decideWhatToDoForChunkAfterJob(current_state, requested_state,
+                                               abs_pos);
+                chunk_properties_lock.lock();
+        } else {
+                chunk_properties.erase(abs_pos);
+        }
+}
+
+void WorldController::addedChunkGPUCallback(glm::ivec2 abs_pos) {
+        chunk_properties_lock.lock();
+        chunk_properties[abs_pos].is_chunk_queued = false;
+        chunk_properties[abs_pos].state = ChunkState::LOADED_IN_WORLD_IN_GPU;
+        // chunk_properties_lock.unlock();
+        if (chunk_properties[abs_pos].requested_next_step.has_value()) {
+
+                auto current_state = chunk_properties[abs_pos].state;
+                auto requested_state =
+                    chunk_properties[abs_pos].requested_next_step.value();
+                chunk_properties[abs_pos].requested_next_step = std::nullopt;
+
+                chunk_properties_lock.unlock();
+                decideWhatToDoForChunkAfterJob(current_state, requested_state,
+                                               abs_pos);
+        } else {
+
+                chunk_properties[abs_pos].is_chunk_queued = false;
+                chunk_properties[abs_pos].requested_next_step = std::nullopt;
+                chunk_properties_lock.unlock();
+        }
+}
 void WorldController::addedChunkWorldCallback(glm::ivec2 abs_pos) {
         chunk_properties_lock.lock();
         chunk_properties[abs_pos].is_chunk_queued = false;
@@ -441,6 +439,7 @@ void WorldController::addedChunkWorldCallback(glm::ivec2 abs_pos) {
                 auto current_state = chunk_properties[abs_pos].state;
                 auto requested_state =
                     chunk_properties[abs_pos].requested_next_step.value();
+                chunk_properties[abs_pos].requested_next_step = std::nullopt;
 
                 chunk_properties_lock.unlock();
                 decideWhatToDoForChunkAfterJob(current_state, requested_state,
@@ -467,6 +466,7 @@ void WorldController::reloadedChunkGPUCallback(glm::ivec2 abs_pos) {
                 auto current_state = chunk_properties[abs_pos].state;
                 auto requested_state =
                     chunk_properties[abs_pos].requested_next_step.value();
+                chunk_properties[abs_pos].requested_next_step = std::nullopt;
 
                 chunk_properties_lock.unlock();
                 decideWhatToDoForChunkAfterJob(current_state, requested_state,
@@ -589,6 +589,18 @@ void WorldController::addOperationBackAsCantFinishNow(
         if (diff_x <= render_dist && diff_y <= render_dist) {
 
                 game->thread_pool_manager->pushBackOperation(operation);
+        } else {
+                chunk_properties_lock.lock();
+                chunk_properties[operation.abs_pos].is_chunk_queued = false;
+                chunk_properties[operation.abs_pos].requested_next_step = std::nullopt;
+                if (operation.type == WldQOperationType::CreateMesh) {
+                        chunk_properties[operation.abs_pos].state = ChunkState::LOADED_IN_WORLD;
+                } else {
+                        // that was a reload
+                        chunk_properties[operation.abs_pos].state = ChunkState::LOADED_IN_WORLD_IN_GPU;
+                        
+                }
+                chunk_properties_lock.unlock();
         }
 }
 
@@ -602,5 +614,19 @@ bool WorldController::isChunkLoaded(glm::ivec2 abs_pos, bool should_lock) {
         }
         if (should_lock)
                 chunk_properties_lock.unlock();
+        return res;
+}
+
+bool WorldController::isChunkLoadedGPU(glm::ivec2 abs_pos) {
+        chunk_properties_lock.lock();
+
+        bool res = false;
+
+        if (chunk_properties.contains(abs_pos)) {
+                res = chunk_properties[abs_pos].state == ChunkState::LOADED_IN_WORLD_IN_GPU;
+        }
+        
+        chunk_properties_lock.unlock();
+
         return res;
 }

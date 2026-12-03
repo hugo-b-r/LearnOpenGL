@@ -147,7 +147,7 @@ void World::applyUnloadedBlockstoNewChunk(Chunk& chunk) {
                 for (auto it_block = blocks_to_add.begin(); it_block != blocks_to_add.end(); ++it_block) {
                         auto block_pos = fromGlobalToInChunkCoordinates(it_block.base()->first);
                         auto block_value = it_block.base()->second;
-                        spdlog::info("adding block to pos {} {} {} ", block_pos.x, block_pos.y, block_pos.z);
+                        // spdlog::info("adding block to pos {} {} {} ", block_pos.x, block_pos.y, block_pos.z);
                         chunk.setBlockAt(block_pos, block_value);
                 }
         }
@@ -183,7 +183,7 @@ void World::appendNewUnloadedBlocks(std::vector<std::pair<glm::ivec3, CubeAtlas>
         blocks_to_load_locker.unlock();
 
         for (auto it = chunks_to_reload.begin(); it != chunks_to_reload.end(); ++it) {
-                if (world_controller.isChunkLoaded(*it)) {
+                if (world_controller.isChunkLoadedGPU(*it)) {
                         world_controller.addChunkToReload(*it);
                 }
         }

@@ -343,24 +343,42 @@ void DebugInfos::drawChunksWorldController() {
                 } else if (it->second.requested_next_step.value() ==
                            ChunkState::LOADED_IN_WORLD) {
                         color_requested_state = yellow;
+                } else if (it->second.requested_next_step.value() ==
+                           ChunkState::NOSTATE) {
+                        color_requested_state = blue;
                 } else {
                         color_requested_state = white;
+                }
+
+                ImU32 color_is_chunk_queued;
+                if (it->second.is_chunk_queued) {
+                        color_is_chunk_queued = white;
+                } else {
+                        color_is_chunk_queued = blue;
                 }
 
                 draw_list->AddRectFilled(
                     ImVec2(p.x + (padding + width) * i,
                            p.y + (padding + width) * j),
-                    ImVec2(p.x + width / 2 + (padding + width) * i,
+                    ImVec2(p.x + width / 3 + (padding + width) * i,
                            p.y + width + (padding + width) * j),
                     color_current_state
 
                 );
                 draw_list->AddRectFilled(
-                    ImVec2(p.x + width / 2 + (padding + width) * i,
+                    ImVec2(p.x + width / 3 + (padding + width) * i,
+                           p.y + (padding + width) * j),
+                    ImVec2(p.x + 2 * width/3 + (padding + width) * i,
+                           p.y + width + (padding + width) * j),
+                    color_requested_state
+
+                );
+                draw_list->AddRectFilled(
+                    ImVec2(p.x + 2* width / 3 + (padding + width) * i,
                            p.y + (padding + width) * j),
                     ImVec2(p.x + width + (padding + width) * i,
                            p.y + width + (padding + width) * j),
-                    color_requested_state
+                    color_is_chunk_queued
 
                 );
         }

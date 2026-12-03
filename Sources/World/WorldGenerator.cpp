@@ -21,8 +21,8 @@ WorldGenerator::WorldGenerator() {}
 
 void WorldGenerator::buildChunk(Chunk &c, World &world) {
         ZoneScoped; // Need at least one call into Tracy;
-        spdlog::debug("building Chunk at pos : {}, {}", c.getChunkPos().x,
-                      c.getChunkPos().y);
+        // spdlog::debug("building Chunk at pos : {}, {}", c.getChunkPos().x,
+                      // c.getChunkPos().y);
         const int cote = CHUNK_WIDTH;
         for (int i = 0; i < cote; i++) {
                 for (int j = 0; j < cote; j++) {
