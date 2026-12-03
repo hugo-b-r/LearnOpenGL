@@ -266,6 +266,7 @@ void DebugInfos::drawChunkStateLoaded() {
 
         ImGui::PopID();
         ImGui::SetItemTooltip("test");
+        ImGui::Dummy({30, 30});
 }
 
 void DebugInfos::drawChunksWorldController() {
@@ -324,11 +325,11 @@ void DebugInfos::drawChunksWorldController() {
 
                 if (it->second.state == ChunkState::NOSTATE) {
                         color_current_state = red;
-                } else if (it->second.state == ChunkState::LOADED_IN_WORLD) {
-                        color_current_state = yellow;
-                } else if (it->second.state ==
+                }else if (it->second.state ==
                            ChunkState::LOADED_IN_WORLD_IN_GPU) {
                         color_current_state = green;
+                }  else if (it->second.state == ChunkState::LOADED_IN_WORLD) {
+                        color_current_state = yellow;
                 } else {
                         color_current_state = blue;
                 }
@@ -337,11 +338,11 @@ void DebugInfos::drawChunksWorldController() {
                 if (!it->second.requested_next_step.has_value()) {
                         color_requested_state = green;
                 } else if (it->second.requested_next_step.value() ==
-                           ChunkState::LOADED_IN_WORLD) {
-                        color_requested_state = yellow;
-                } else if (it->second.requested_next_step.value() ==
                            ChunkState::LOADED_IN_WORLD_IN_GPU) {
                         color_requested_state = red;
+                } else if (it->second.requested_next_step.value() ==
+                           ChunkState::LOADED_IN_WORLD) {
+                        color_requested_state = yellow;
                 } else {
                         color_requested_state = white;
                 }
@@ -351,15 +352,15 @@ void DebugInfos::drawChunksWorldController() {
                            p.y + (padding + width) * j),
                     ImVec2(p.x + width / 2 + (padding + width) * i,
                            p.y + width + (padding + width) * j),
-                    yellow
+                    color_current_state
 
                 );
                 draw_list->AddRectFilled(
                     ImVec2(p.x + width / 2 + (padding + width) * i,
                            p.y + (padding + width) * j),
-                    ImVec2(p.x + (padding + width) * i,
+                    ImVec2(p.x + width + (padding + width) * i,
                            p.y + width + (padding + width) * j),
-                    yellow
+                    color_requested_state
 
                 );
         }

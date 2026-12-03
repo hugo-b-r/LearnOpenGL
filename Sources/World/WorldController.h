@@ -20,15 +20,15 @@ const int number_chunks_to_delete_at_a_time = 40;
 /// 
 enum class ChunkState {
         /// Initial appearance of the chunk
-        LOADING_IN_WORLD,
+        // LOADING_IN_WORLD,
         LOADED_IN_WORLD,
-        LOADED_IN_WORLD_LOADING_ON_GPU,
+        // LOADED_IN_WORLD_LOADING_ON_GPU,
         LOADED_IN_WORLD_IN_GPU,
-        UNLOADING_FROM_GPU,
-        UNLOADING_FROM_WORLD,
-        UNLOADING_FROM_GPU_AND_WORLD,
-        LOADING_DIRECTLY_IN_WORLD_On_GPU,
-        RELOADING_ON_GPU,
+        // UNLOADING_FROM_GPU,
+        // UNLOADING_FROM_WORLD,
+        // UNLOADING_FROM_GPU_AND_WORLD,
+        // LOADING_DIRECTLY_IN_WORLD_On_GPU,
+        // RELOADING_ON_GPU,
         NOSTATE
         
 };
@@ -125,7 +125,7 @@ class WorldController {
 
         void addOperationBackAsCantFinishNow(WorldQueueOperation operation);
 
-        bool isChunkLoaded(glm::ivec2 abs_pos);
+        bool isChunkLoaded(glm::ivec2 abs_pos, bool should_lock = true);
         
 
         /// Whether chunks are stored in the world, and or loaded on the
@@ -174,11 +174,11 @@ class WorldController {
         void addChunkToTheWorld(glm::ivec2 abs_pos);
 
 
-        void requestRemoveChunkWorld(glm::ivec2 abs_pos);
-        void requestRemoveChunkGPU(glm::ivec2 abs_pos);
-        void requestLoadChunkWorld(glm::ivec2 abs_pos);
-        void requestLoadChunkGPU(glm::ivec2 abs_pos);
-        void requestReloadChunkGPU(glm::ivec2 abs_pos);
+        void requestRemoveChunkWorld(glm::ivec2 abs_pos, bool should_lock = true);
+        void requestRemoveChunkGPU(glm::ivec2 abs_pos, bool should_lock = true);
+        void requestLoadChunkWorld(glm::ivec2 abs_pos, bool should_lock = true);
+        void requestLoadChunkGPU(glm::ivec2 abs_pos, bool should_lock = true);
+        void requestReloadChunkGPU(glm::ivec2 abs_pos, bool should_lock = true);
 
         void setChunkUnderWork(glm::ivec2 abs_pos);
 
