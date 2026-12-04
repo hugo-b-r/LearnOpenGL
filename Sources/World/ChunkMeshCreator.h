@@ -67,23 +67,23 @@ class ChunkMeshCreator {
         Mesh *m_mesh;
 
         /// Coordinates of the up face
-        constexpr std::array<GLfloat, 48> upFace(int select, float x, float y,
-                                       float z) const;
+        constexpr void upFace(int select, float x, float y,
+                                       float z, std::vector<GLfloat> & current_memory) const;
         /// Coordinates of the down face
-        constexpr std::array<GLfloat, 48> downFace(int select, float x, float y,
-                                         float z) const;
+        constexpr void downFace(int select, float x, float y,
+                                         float z, std::vector<GLfloat> & current_memory) const;
         /// Coordinates of the left face
-        constexpr std::array<GLfloat, 48> leftFace(int select, float x, float y,
-                                         float z) const;
+        constexpr void leftFace(int select, float x, float y,
+                                         float z, std::vector<GLfloat> & current_memory) const;
         /// Coordinates of the right face
-        constexpr std::array<GLfloat, 48> rightFace(int select, float x, float y,
-                                          float z) const;
+        constexpr void rightFace(int select, float x, float y,
+                                          float z, std::vector<GLfloat> & current_memory) const;
         /// Coordinates of the front face
-        constexpr std::array<GLfloat, 48> frontFace(int select, float x, float y,
-                                          float z) const;
+        constexpr void frontFace(int select, float x, float y,
+                                          float z, std::vector<GLfloat> & current_memory) const;
         /// Coordinates of the rear face
-        constexpr std::array<GLfloat, 48> rearFace(int select, float x, float y,
-                                         float z) const;
+        constexpr void rearFace(int select, float x, float y,
+                                         float z, std::vector<GLfloat> & current_memory) const;
 
         /// Cube dimensions, used for texturing
         const float cube_width = 1;

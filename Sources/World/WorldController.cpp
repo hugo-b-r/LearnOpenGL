@@ -6,7 +6,10 @@
 // #include "ck/gmock.h"
 #include <optional>
 #include <spdlog/spdlog.h>
+
+#ifdef TRACY_ENABLE
 #include <tracy/Tracy.hpp>
+#endif
 
 WorldController::WorldController(World *w, ChunkRenderer *r, Game *g,
                                  int render_distance)
@@ -21,7 +24,9 @@ void WorldController::perFrameControl(glm::ivec2 new_player_pos) {
         // check if player pos moved
         // if so move the world accordingly
 
+        #ifdef TRACY_ENABLE
         ZoneScoped;
+        #endif
         for (int i = 0; i < number_chunks_to_delete_at_a_time; ++i) {
                 renderer->doOneQueuedChunkRemovalIfNeeded();
         }
@@ -585,8 +590,8 @@ void WorldController::addOperationBackAsCantFinishNow(
         int diff_x = abs(lastPlayerChunkPos.x - operation.abs_pos.x);
         int diff_y = abs(lastPlayerChunkPos.y - operation.abs_pos.y);
         int render_dist = game->configuration.renderDistance;
-        spdlog::info("added operation back for pos : {}, diffx {}, diffy {}",
-                     operation.debugStr(), diff_x, diff_y);
+        // spdlog::info("added operation back for pos : {}, diffx {}, diffy {}",
+                     // operation.debugStr(), diff_x, diff_y);
         if (diff_x <= render_dist && diff_y <= render_dist) {
 
                 game->thread_pool_manager->pushBackOperation(operation);

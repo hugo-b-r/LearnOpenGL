@@ -47,6 +47,7 @@ class WorldParallelOperationsManager {
 
         /// Number of threads to run
         const int nbThreads = 14;
+        // const int nbThreads = 0;
         /// The threads storage
         std::vector<std::thread> threads;
 

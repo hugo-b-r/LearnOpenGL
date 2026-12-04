@@ -128,9 +128,9 @@ void World::reloadChunk(ReadSafeChunk chunk) {
 }
 
 void World::unloadChunk(glm::ivec2 chunk_pos) {
-        // chunk_map_locker.lock();
+        chunk_map_locker.lock();
         chunks.erase(chunk_pos);
-        // chunk_map_locker.unlock();
+        chunk_map_locker.unlock();
         world_controller.removedChunkWorldCallback(chunk_pos);
 }
 

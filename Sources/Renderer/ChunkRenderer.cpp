@@ -19,6 +19,15 @@ ChunkRenderer::ChunkRenderer(WorldController& world_controller)
       m_shader("Sources/Shaders/textured_cube_vertex.glsl",
                "Sources/Shaders/textured_cube_fragment.glsl") {}
 
+
+ChunkRenderer::~ChunkRenderer() {
+        models_for_render_lock.lock();
+        for (auto it = models_for_render.begin(); it != models_for_render.end(); ++it) {
+                it->model.deallocateGpuMemory();
+                delete it->model.mesh;
+        }
+        models_for_render_lock.unlock();
+}
 void ChunkRenderer::doOneQueuedChunkRemovalIfNeeded() {
         chunks_models_to_remove_lock.lock();
         if (chunks_models_to_remove.size() > 0) {
@@ -45,6 +54,7 @@ void ChunkRenderer::render(Camera &cam) {
         m_shader.use();
         texture.bind();
         glm::mat4 modelMat = glm::mat4(1.f);
+        models_for_render_lock.lock();
         for (auto it = models_for_render.begin(); it != models_for_render.end();
              ++it) {
 
@@ -58,6 +68,7 @@ void ChunkRenderer::render(Camera &cam) {
                         glDrawArrays(GL_TRIANGLES, 0, it->nb_vertices);
                 }
         }
+        models_for_render_lock.unlock();
 }
 
 Shader &ChunkRenderer::getShader() { return m_shader; }
@@ -81,9 +92,12 @@ void ChunkRenderer::addChunkToRender(glm::ivec2 abs_pos, AABB bounding_box,
         //               bounding_box.getVmin().x, bounding_box.getVmax().y,
         //               bounding_box.getVmin().y);
 
+        removeChunkFromRender(abs_pos);
+        models_for_render_lock.lock();
         models_for_render.push_front(LocalizedBoundedModel(
             m, bounding_box, abs_pos, mesh->getNbVertices(),
             fromChunkToBlockCoordinatesOfCenterOfChunk(abs_pos)));
+        models_for_render_lock.unlock();
 
         // for (const auto& el: models_for_render) {
         //         spdlog::debug("{}:{}", el.center_pos.x, el.center_pos.y);
@@ -115,9 +129,11 @@ void ChunkRenderer::replaceChunkToRender(glm::ivec2 abs_pos, AABB bounding_box,
         //               bounding_box.getVmin().y);
 
         removeChunkFromRender(abs_pos);
+        models_for_render_lock.lock();
         models_for_render.push_front(LocalizedBoundedModel(
             m, bounding_box, abs_pos, mesh->getNbVertices(),
             fromChunkToBlockCoordinatesOfCenterOfChunk(abs_pos)));
+        models_for_render_lock.unlock();
 
         // for (const auto& el: models_for_render) {
         //         spdlog::debug("{}:{}", el.center_pos.x, el.center_pos.y);
@@ -153,6 +169,7 @@ void ChunkRenderer::removeChunkFromRender(glm::ivec2 chunk_pos) {
         // loaded_pos_lock.unlock();
         // std::cout << "trying to erase" << std::endl;
         
+        models_for_render_lock.lock();
         models_for_render.remove_if([&](LocalizedBoundedModel &it) {
                 if (it.pos == chunk_pos) {
                         delete it.model.mesh;
@@ -161,4 +178,5 @@ void ChunkRenderer::removeChunkFromRender(glm::ivec2 chunk_pos) {
                 }
                 return false;
         });
+        models_for_render_lock.unlock();
 }

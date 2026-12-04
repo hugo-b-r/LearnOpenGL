@@ -4,7 +4,10 @@
 #include "World/Chunk.h"
 #include "World/World.h"
 #include "utils.h"
-#include <tracy/Tracy.hpp>
+
+#ifdef TRACY_ENABLE
+        #include <tracy/Tracy.hpp>
+#endif
 
 #include <spdlog/spdlog.h>
 
@@ -20,14 +23,18 @@ const int TREES_LOW_MARGIN = 5;
 WorldGenerator::WorldGenerator() {}
 
 void WorldGenerator::buildChunk(Chunk &c, World &world) {
+        #ifdef TRACY_ENABLE
         ZoneScoped; // Need at least one call into Tracy;
+        #endif
         // spdlog::debug("building Chunk at pos : {}, {}", c.getChunkPos().x,
                       // c.getChunkPos().y);
         const int cote = CHUNK_WIDTH;
         for (int i = 0; i < cote; i++) {
                 for (int j = 0; j < cote; j++) {
+                        #ifdef TRACY_ENABLE
+                                ZoneScoped; // Need at least one call into Tracy;
+                        #endif
 
-                        ZoneScoped; // Need at least one call into Tracy;
                         glm::ivec3 blockPosGlobal =
                             fromInChunkToGlobalCoordinates(glm::vec3(i, 0, j),
                                                            c.getChunkPos());

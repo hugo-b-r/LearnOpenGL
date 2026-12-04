@@ -43,6 +43,8 @@ class ChunkRenderer {
       public:
         /// Default constructor
         ChunkRenderer(WorldController& world_controller);
+
+        ~ChunkRenderer();
         /// Render the chunks on the screen
         void render(Camera &cam);
 
@@ -73,6 +75,8 @@ class ChunkRenderer {
         /// A linked list of models to render
         std::forward_list<LocalizedBoundedModel> models_for_render;
       private:
+
+        std::mutex models_for_render_lock;
         /// Bind texture and shader for rendering
         void bindTextureAndShader();
 

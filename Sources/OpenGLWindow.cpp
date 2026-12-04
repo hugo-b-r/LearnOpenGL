@@ -76,7 +76,9 @@ OpenGLWindow::OpenGLWindow(Configuration* configuration, Game*game): game(game) 
         // ----------------------
         // Init imgui
         // Setup Dear ImGui context
+        #ifndef NDEBUG
         debug_inf = new DebugInfos(window, *game);
+        #endif
 
 
         glEnable(GL_DEPTH_TEST);
@@ -103,7 +105,9 @@ OpenGLWindow::OpenGLWindow(Configuration* configuration, Game*game): game(game) 
 
 OpenGLWindow::~OpenGLWindow() {
 
+        #ifndef NDEBUG
         delete debug_inf;
+        #endif
         
         glfwTerminate();
 }
@@ -114,22 +118,28 @@ bool OpenGLWindow::shouldContinue() {
 }
 
 void OpenGLWindow::beginFrameActions() {
+        #ifndef NDEBUG
         if (game->configuration.showDebugInfos) {
                 debug_inf->initFrame();
         }
+        #endif
         
 }
 
 void OpenGLWindow::endFrameActions() {
+        #ifndef NDEBUG
         if (game->configuration.showDebugInfos) {
                 debug_inf->drawFrame(*game);
         }
+        #endif
         glfwSwapBuffers(window);
 }
 
 void OpenGLWindow::mouseCallback(GLFWwindow *window, double xpos, double ypos) {
+        #ifndef NDEBUG
         ImGuiIO &io = ImGui::GetIO();
         if (!io.WantCaptureMouse) {
+        #endif
                 Game *scene =
                     static_cast<Game *>(glfwGetWindowUserPointer(window));
 
@@ -163,7 +173,9 @@ void OpenGLWindow::mouseCallback(GLFWwindow *window, double xpos, double ypos) {
                         scene->camera.m_frontPos = glm::normalize(direction);
                         scene->camera.update();
                 }
+        #ifndef NDEBUG
         }
+        #endif
 }
 
 void OpenGLWindow::framebufferSizeCallback(GLFWwindow *window, int width, int height) {
@@ -248,8 +260,10 @@ void OpenGLWindow::keyCallback(GLFWwindow *window, int key, int scancode, int ac
 void OpenGLWindow::mouseButtonCallback(GLFWwindow *window, int button, int action,
                            int mods) {
         UNUSED(mods);
+        #ifndef NDEBUG
         ImGuiIO &io = ImGui::GetIO();
         if (!io.WantCaptureMouse) {
+        #endif
                 Game *sc_ptr = (Game *)glfwGetWindowUserPointer(window);
                 if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
                         if (sc_ptr->configuration.mouseFree) {
@@ -259,5 +273,7 @@ void OpenGLWindow::mouseButtonCallback(GLFWwindow *window, int button, int actio
                                                  GLFW_CURSOR_DISABLED);
                         }
                 }
+        #ifndef NDEBUG
         }
+        #endif
 }

@@ -50,8 +50,10 @@ class OpenGLWindow {
 
         /// pointer to the GLFW window underneath
         GLFWwindow * window;
+        #ifndef NDEBUG
         /// debug infos windowing 
         DebugInfos * debug_inf;
+        #endif
         /// Pointer to the maing game
         Game * game;
 };

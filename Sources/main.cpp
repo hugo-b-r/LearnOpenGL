@@ -1,5 +1,7 @@
-
+#ifdef TRACY_ENABLE
 #include <tracy/Tracy.hpp>
+#endif
+
 #include "DebugInfos.h"
 #include "Scene.h"
 #include <glad/glad.h>

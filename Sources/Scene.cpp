@@ -3,7 +3,10 @@
 #include "Configuration.h"
 #include "Renderer/ChunkRenderer.h"
 #include "World/World.h"
+
+#ifdef TRACY_ENABLE
 #include <tracy/Tracy.hpp>
+#endif
 
 #include "World/WorldController.h"
 #include "World/WorldParallelOperationsManager.h"
@@ -40,10 +43,13 @@ Game::Game()
 void Game::mainLoop() {
 
         while (window.shouldContinue()) {
+                #ifdef TRACY_ENABLE
+                // std::cout << "zonescoped ici" << std::endl
                 ZoneScoped;
+                #endif
                 glfwPollEvents();
 
-                window.beginFrameActions();
+                // window.beginFrameActions();
 
                 // spdlog::info("after begin fram eaction");
                 window.processInput();
